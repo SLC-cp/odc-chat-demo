@@ -1,0 +1,1008 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="format-detection" content="telephone=no">
+<style>
+img{max-width:100%}
+[hidden]{display:none!important}
+</style><title>インプラント相談チャット（試験版）｜O.D.Cオオタニデンタルクリニック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* =========================================================
+   O.D.Cオオタニデンタルクリニック 相談チャット 試験版
+   配色・書体は本番サイト（odc.ne.jp）に合わせている。
+   金額は /cost/ の料金表と同一（すべて税込）。
+   ========================================================= */
+:root{
+  --ink:#3C3837;
+  --ink-80:#5A5452;
+  --ink-60:#7C7472;
+  --gold:#97743C;
+  --gold-l:#C29243;
+  --sand:#E0C495;
+  --paper:#FAF7F3;
+  --card:#FFFFFF;
+  --line:#E6DED4;
+  --line-strong:#D3C7B7;
+  --you:#F3EADB;
+  --note:#8A6E3E;
+  --warn-bg:#FBF3E4;
+  --mincho:'Shippori Mincho',"Yu Mincho","YuMincho","Hiragino Mincho ProN",serif;
+  --gothic:'Noto Sans JP',"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--gothic);
+  font-size:16px;
+  line-height:1.9;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:880px;margin:0 auto;padding-inline:20px;padding-block:0 72px}
+h1,h2,h3{font-family:var(--mincho);text-wrap:balance;margin:0}
+
+/* ---------- ページ頭 ---------- */
+.head{padding-block:48px 36px;border-bottom:1px solid var(--line)}
+.head h1{font-size:30px;line-height:1.5;font-weight:700;margin-bottom:16px}
+.head p{margin:0;color:var(--ink-80);font-size:16px}
+.head .clinic{
+  font-family:var(--mincho);font-size:14px;letter-spacing:.08em;color:var(--gold);
+  display:block;margin-bottom:10px;
+}
+.head strong{color:var(--ink);font-weight:700}
+
+/* ---------- セクション共通 ---------- */
+.sec{padding-block:52px 0}
+.sec > h2{
+  font-size:22px;font-weight:700;margin-bottom:8px;
+  padding-bottom:12px;border-bottom:1px solid var(--line-strong);
+}
+.sec > .lead{margin:16px 0 26px;color:var(--ink-80)}
+.sec > .lead strong{color:var(--ink);font-weight:700}
+
+/* ---------- 右下の起動ボタンとチャット ---------- */
+.launcher[hidden],.chatwrap[hidden]{display:none !important}
+.launcher{
+  position:fixed;right:20px;z-index:50;
+  bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:9px;
+  background:var(--gold);color:#fff;border:none;border-radius:40px;
+  padding:14px 22px 14px 18px;
+  font-family:var(--gothic);font-size:15px;font-weight:700;line-height:1;
+  cursor:pointer;box-shadow:0 8px 22px -8px rgba(60,56,55,.65);
+}
+.launcher:hover{background:#86662F}
+.launcher:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.launcher__ic{width:21px;height:21px;display:block;flex:none}
+.launcher__ic svg{width:100%;height:100%;display:block}
+
+/* 上下を固定して枠の高さを確定させる。高さが auto のままだと中の
+   max-height:100% が解決できず、チャットが画面からはみ出して下が見切れる。
+   枠自体はクリックを通し、チャット本体だけが受け取る */
+.chatwrap{
+  position:fixed;right:20px;z-index:60;
+  top:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  width:400px;max-width:calc(100vw - 32px);
+  display:flex;align-items:flex-end;
+  pointer-events:none;
+}
+.chatwrap .chat{
+  width:100%;min-height:0;max-height:100%;
+  pointer-events:auto;
+  box-shadow:0 16px 44px -14px rgba(60,56,55,.6);
+}
+/* 画面が低いときは、まず過去ログが縮み、それでも入らない分だけ選択肢がスクロールする。
+   .chat が overflow:hidden なので、これが無いと下の選択肢が見切れる */
+.chatwrap .chat__log{flex:1 1 auto;min-height:56px;max-height:none}
+.chatwrap .chat__opts{flex:0 0 auto;min-height:0;overflow-y:auto}
+@media (max-width:560px){
+  .launcher{
+    right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    padding:12px 18px 12px 15px;font-size:14px;
+  }
+  .launcher__ic{width:19px;height:19px}
+  .chatwrap{
+    right:8px;left:8px;width:auto;max-width:none;
+    top:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  }
+  .chatwrap .chat__bar{padding:11px 13px;gap:9px}
+  .chatwrap .chat__mark{width:28px;height:28px}
+  .chatwrap .chat__log{padding:16px 13px 8px}
+  .chatwrap .chat__opts{padding:10px 13px 12px}
+  .chatwrap .bub{max-width:88%;font-size:14px;padding:11px 13px}
+  .chatwrap .opt{font-size:13.5px;padding:10px 12px}
+}
+
+.chat{
+  background:var(--card);border:1px solid var(--line-strong);
+  border-radius:4px;overflow:hidden;
+  box-shadow:0 10px 30px -18px rgba(60,56,55,.45);
+  display:flex;flex-direction:column;min-height:560px;
+}
+.chat__bar{
+  background:var(--ink);color:#fff;padding:13px 16px;
+  display:flex;align-items:center;gap:11px;flex:none;
+}
+.chat__mark{
+  width:32px;height:32px;border-radius:50%;background:var(--gold);
+  display:grid;place-items:center;flex:none;
+}
+.chat__mark svg{width:17px;height:17px;display:block}
+.chat__name{display:block;font-family:var(--mincho);font-size:14px;font-weight:600;line-height:1.4}
+.chat__sub{display:block;font-size:11px;color:var(--sand);line-height:1.4}
+.chat__reset{
+  margin-left:auto;background:none;border:1px solid rgba(255,255,255,.4);
+  color:#fff;font-family:var(--gothic);font-size:11px;padding:5px 10px;
+  border-radius:2px;cursor:pointer;flex:none;
+}
+.chat__reset:hover{background:rgba(255,255,255,.12)}
+.chat__reset:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.chat__close{
+  background:none;border:none;color:#fff;cursor:pointer;flex:none;
+  width:30px;height:30px;padding:5px;margin-right:-5px;
+}
+.chat__close svg{width:100%;height:100%;display:block}
+.chat__close:hover{color:var(--sand)}
+.chat__close:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+
+/* 過去のやりとりだけをスクロールさせ、選択肢は常に全部見えるようにする */
+.chat__log{
+  flex:1;min-height:230px;max-height:430px;overflow-y:auto;padding:20px 16px 10px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.row{display:flex;gap:9px;align-items:flex-end}
+.row--you{flex-direction:row-reverse}
+.ava{
+  width:28px;height:28px;border-radius:50%;background:var(--sand);
+  display:grid;place-items:center;flex:none;margin-bottom:2px;
+}
+.ava svg{width:15px;height:15px;display:block}
+.bub{
+  max-width:84%;padding:12px 15px;font-size:14.5px;line-height:1.85;
+  border-radius:4px 14px 14px 14px;background:#F7F4F0;border:1px solid var(--line);
+}
+.row--you .bub{
+  background:var(--you);border-color:#E3D4B8;border-radius:14px 4px 14px 14px;font-weight:500;
+}
+.bub b{color:var(--gold);font-weight:700}
+.bub .ttl{
+  display:block;font-family:var(--mincho);font-size:15px;font-weight:700;color:var(--ink);
+  padding-bottom:7px;margin-bottom:9px;border-bottom:1px solid var(--line);
+}
+.bub .small{display:block;font-size:12.5px;line-height:1.8;color:var(--ink-60);margin-top:9px}
+
+/* 見積もりの明細 */
+.bill{
+  display:block;margin:10px 0 2px;border:1px solid var(--line-strong);border-radius:3px;
+  background:#FDFBF8;font-size:13.5px;overflow:hidden;
+}
+.bill .ln{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;align-items:baseline}
+.bill .ln span:first-child{color:var(--ink-80);line-height:1.6}
+.bill .ln span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.bill .sum{
+  border-top:1px solid var(--line-strong);background:#F7F1E7;padding:9px 12px;
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+}
+.bill .sum b{font-family:var(--mincho);font-size:14px;font-weight:700;color:var(--ink)}
+.bill .sum em{
+  font-family:var(--mincho);font-size:20px;font-weight:700;color:var(--gold);
+  font-variant-numeric:tabular-nums;font-style:normal;
+}
+.risk{
+  display:block;margin-top:10px;padding:11px 13px;background:var(--warn-bg);
+  border:1px solid #E8D9BA;font-size:12.5px;line-height:1.85;color:#6B5733;
+}
+.risk b{color:#6B5733}
+
+/* 選択肢 */
+.chat__opts{
+  flex:none;border-top:1px solid var(--line);background:#FBF9F6;
+  padding:12px 16px 14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.opt{
+  font-family:var(--gothic);font-size:14px;line-height:1.6;text-align:left;
+  background:var(--card);border:1px solid var(--line-strong);border-radius:3px;
+  padding:11px 14px;cursor:pointer;color:var(--ink);width:100%;
+  display:flex;align-items:center;gap:9px;transition:background .15s,border-color .15s;
+}
+.opt:hover{background:#FCF8F1;border-color:var(--gold-l)}
+.opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.opt--cta{
+  background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700;
+  justify-content:center;text-decoration:none;
+}
+.opt--cta:hover{background:#86662F;border-color:#86662F}
+
+.opt--tel{
+  background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;
+  justify-content:center;text-decoration:none;
+}
+.opt--tel:hover{background:#2B2726}
+
+.opt--link{color:var(--gold);text-decoration:none}
+.opt--back{color:var(--ink-60);font-size:13px}
+
+.typing{display:flex;gap:4px;padding:15px}
+.typing i{
+  width:6px;height:6px;border-radius:50%;background:var(--line-strong);
+  animation:bl 1.1s infinite ease-in-out;
+}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes bl{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){
+  .typing i{animation:none}
+  .opt{transition:none}
+}
+
+/* ---------- 解説（チャット右） ---------- */
+.about{display:flex;flex-direction:column;gap:22px}
+.about h3{font-size:17px;font-weight:700;margin-bottom:9px}
+.about p{margin:0;color:var(--ink-80);font-size:15px}
+.about p b{color:var(--ink);font-weight:700}
+.about ul{margin:9px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.about li{position:relative;padding-left:17px;font-size:14.5px;line-height:1.85;color:var(--ink-80)}
+.about li::before{
+  content:"";position:absolute;left:3px;top:.78em;width:5px;height:5px;
+  border-radius:50%;background:var(--sand);
+}
+.about li b{color:var(--ink);font-weight:700}
+.panel + .panel{border-top:1px solid var(--line);padding-top:22px}
+
+/* ---------- 話の流れ ---------- */
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:36px}
+.shots figure{margin:0}
+.shots img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+.shots figcaption{
+  margin-top:9px;font-size:13px;color:var(--ink-60);line-height:1.7;text-align:center;
+}
+/* ---------- スマートフォン ---------- */
+@media (max-width:620px){
+  .wrap{padding-inline:16px}
+  .head{padding-block:34px 26px}
+  .head h1{font-size:23px;margin-bottom:13px}
+  .head p,.sec > .lead{font-size:15px}
+  .sec{padding-block:38px 0}
+  .sec > h2{font-size:19px;padding-bottom:10px}
+
+  .shots{grid-template-columns:1fr;gap:26px;justify-items:center;margin-bottom:30px}
+  .shots figure{max-width:300px;width:100%}
+
+  .about{gap:20px}
+  .about h3{font-size:16px}
+  .about p,.about li{font-size:14.5px}
+
+  .flow__step{padding-block:19px}
+  .flow__step h3{font-size:15px}
+  .flow__step p{font-size:14.5px}
+  .exam{font-size:13.5px}
+
+  /* 表は横スクロールになるので、そのことを先に伝える */
+  .tblwrap::before{
+    content:"横にスクロールできます";display:block;line-height:1.6;
+    font-size:12px;color:var(--ink-60);padding:9px 14px 0;
+  }
+  table{min-width:500px}
+  caption{font-size:13px;padding:11px 14px}
+  th,td{padding:10px 13px}
+  .tbl-conf{min-width:520px}
+  .tbl-conf td:first-child,.tbl-conf th[scope="row"]{width:auto}
+  .tblnote{font-size:12.5px}
+  .foot{font-size:12.5px;margin-top:44px}
+}
+.flow{display:grid}
+.flow__step{padding-block:22px;border-bottom:1px solid var(--line)}
+.flow__step:last-child{border-bottom:none}
+.flow__step h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.flow__step h3 span{
+  font-family:var(--gothic);font-size:13px;font-weight:500;color:var(--gold);margin-right:10px;
+}
+.flow__step p{margin:0;font-size:15px;color:var(--ink-80)}
+.exam{margin:10px 0 0 !important;font-size:14px;color:var(--ink-60);line-height:1.95}
+.exam b{color:var(--ink-80);font-weight:500}
+
+/* ---------- 表 ---------- */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:540px;font-size:14px}
+caption{
+  text-align:left;font-family:var(--mincho);font-size:14px;font-weight:700;color:var(--ink);
+  padding:13px 16px;border-bottom:1px solid var(--line);background:#FBF9F6;
+}
+th,td{padding:11px 16px;border-bottom:1px solid var(--line);text-align:left;line-height:1.7}
+thead th{background:#F4EFE8;font-size:13px;font-weight:700;white-space:nowrap}
+tbody th{font-weight:500;color:var(--ink)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:none}
+.tblnote{margin:12px 0 0;font-size:13px;color:var(--ink-60);line-height:1.9}
+.tbl-mt{margin-top:24px}
+
+/* ---------- 確認事項 ---------- */
+.tbl-conf{min-width:660px}
+.tbl-conf td:first-child{width:7em;white-space:nowrap;font-size:13px;color:var(--note)}
+.tbl-conf th[scope="row"]{width:13em;font-weight:700;color:var(--ink)}
+.tbl-conf td:last-child{font-size:14px;color:var(--ink-80);line-height:1.85}
+.foot{
+  margin-top:56px;padding-top:24px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--ink-60);line-height:1.9;
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <span class="clinic">O.D.Cオオタニデンタルクリニック</span>
+    <h1>ホームページ上の相談チャット（試験版）</h1>
+    <p>サイトをご覧の方のお悩みに合わせて質問を進め、最後に<strong>インプラント治療費用の概算</strong>までご案内するチャットです。実際に動く試験版として、やりとりをそのままお試しいただけます。表示する金額・保証期間は、料金ページ（/cost/）と同じ内容で揃えています。</p>
+  </header>
+
+  <!-- ============ チャットデモ ============ -->
+  <section class="sec">
+    <h2>実際に動かしてみる</h2>
+    <p class="lead">画面の<strong>右下にある「ご相談チャット」のボタン</strong>から開きます。本番でも同じ形で、サイトのどのページからでも開ける想定です。</p>
+
+    <div class="shots">
+      <figure>
+        <img src="img/chat-1.png" width="836" height="1836" alt="最初の画面。お悩みの選択肢が並んでいる" loading="lazy" decoding="async">
+        <figcaption>気になることを選んでいただく</figcaption>
+      </figure>
+      <figure>
+        <img src="img/chat-2.png" width="836" height="1836" alt="人工歯のご希望をうかがう質問の画面" loading="lazy" decoding="async">
+        <figcaption>ご希望をうかがう</figcaption>
+      </figure>
+      <figure>
+        <img src="img/chat-3.png" width="836" height="1836" alt="概算のお見積もりと、無料相談・お電話のご案内が表示された画面" loading="lazy" decoding="async">
+        <figcaption>概算と相談先をお伝えする</figcaption>
+      </figure>
+    </div>
+
+    <div class="about">
+      <div class="panel">
+        <h3>このチャットでできること</h3>
+        <ul>
+          <li><b>お悩みの入口を5つ用意</b>しています。「奥歯が抜けた」「入れ歯が合わない」など、ご自身に近いものを選ぶだけで進みます。</li>
+          <li><b>4つの質問に答えると概算が出ます。</b>部位・本数・人工歯のご希望・担当医のご希望から、内訳付きで金額をお出しします。</li>
+          <li><b>骨造成が必要な場合の追加費用</b>も、該当する方にはあわせてご案内します。</li>
+          <li>費用のよくあるご質問（保険・分割・保証・医療費控除など）には、<b>料金ページと同じ回答</b>をその場でお返しします。</li>
+          <li>最後は<b>無料相談のご予約・お電話</b>へご案内します。</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>金額の扱いについて</h3>
+        <p>チャットがお出しするのは概算です。CT検査と診査を経た正式なお見積もりではないこと、自由診療（保険適用外）であること、外科手術にともなうリスクがあることを、<b>金額を表示する同じ画面にそのまま記載</b>しています。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 話の流れ ============ -->
+  <section class="sec">
+    <h2>話の流れ</h2>
+    <p class="lead">やりとりはすべて、あらかじめ決めた選択肢で進みます。その場で文章を作ることはないため、患者さんにお伝えする内容は常に同じです。</p>
+
+    <div class="flow">
+      <div class="flow__step">
+        <h3><span>1</span>気になることを選んでいただく</h3>
+        <p>サイトの「お悩みから探す」と同じ切り口です。最初の画面が長くならないよう5つにとどめ、残りは「そのほかのご相談」にまとめています。どれを選んでも、費用の概算へ進めます。</p>
+        <p class="exam"><b>選択肢　</b>費用の目安を知りたい／奥歯が抜けた・抜けそう／前歯の見た目を治したい／入れ歯が合わない・歯がほとんどない／そのほかのご相談</p>
+        <p class="exam"><b>そのほかのご相談　</b>他院で「骨が足りない」と言われた／以前入れたインプラントの不具合／手術が怖い・痛みが不安／費用のよくある質問</p>
+      </div>
+      <div class="flow__step">
+        <h3><span>2</span>4つの質問に答えていただく</h3>
+        <p>料金ページの費用シミュレーションと同じ考え方を、選ぶだけの形に置き換えています。歯を1本ずつタップしていただく必要はありません。</p>
+        <p class="exam"><b>質問　</b>治療する場所（奥歯／前歯／両方／わからない）、本数（1本／2〜3本／4本以上／ほとんど残っていない）、人工歯のご希望（見た目／バランス／強度／費用）、担当医のご希望（院長／指定なし）</p>
+      </div>
+      <div class="flow__step">
+        <h3><span>3</span>骨の状態をうかがう</h3>
+        <p>「他院で骨が足りないと言われた」方には、骨造成の費用の幅をあわせてお伝えします。必要かどうかはCT検査の結果で判断すると明記します。</p>
+        <p class="exam"><b>選択肢　</b>言われたことがある／ない／わからない</p>
+      </div>
+      <div class="flow__step">
+        <h3><span>4</span>内訳と合計、そして注意事項をお伝えする</h3>
+        <p>インプラント体・アバットメント・上部構造の内訳と1本あたりの金額、選んだ本数での合計を表示します。あわせて自由診療であること・概算であること・手術にともなうリスクを同じ画面に出します。</p>
+      </div>
+      <div class="flow__step">
+        <h3><span>5</span>無料相談へご案内する</h3>
+        <p>最後は、ご予約・お電話・関連ページの3つに分けてご案内します。費用の目安をご覧になったうえで、相談に進んでいただく流れです。</p>
+        <p class="exam"><b>ご案内先　</b>無料相談のご予約／お電話（06-6214-6182）／料金ページ／症例一覧／別のご質問に戻る</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 計算根拠 ============ -->
+  <section class="sec">
+    <h2>概算の計算根拠</h2>
+    <p class="lead">チャットが使う金額は、料金ページ（/cost/）に掲載している金額と同一です。計算式も費用シミュレーションと同じで、<strong>インプラント体 ＋ アバットメント55,000円 ＋ 上部構造</strong>を1本あたりの金額として、選んだ本数分を合計します。</p>
+
+    <div class="tblwrap">
+      <table>
+        <caption>インプラント体（人工歯根）／1本あたり・税込</caption>
+        <thead><tr><th>種類</th><th>担当</th><th>保証</th><th class="num">金額</th></tr></thead>
+        <tbody>
+          <tr><th>ストローマン（スイス製）</th><td>院長が担当</td><td>永久保証</td><td class="num">275,000円</td></tr>
+          <tr><th>ストローマン（スイス製）</th><td>院長以外が担当</td><td>永久保証</td><td class="num">220,000円</td></tr>
+          <tr><th>その他（アメリカ製）</th><td>院長以外が担当</td><td>10年保証</td><td class="num">165,000円</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tblnote">※ ストローマン プレミアムインプラントをお選びの場合は1本あたり22,000円を加算します（その他（アメリカ製）には適用しません）。チャットでは結果の注記でご案内しています。</p>
+
+    <div class="tblwrap tbl-mt">
+      <table>
+        <caption>上部構造（人工歯）／1本あたり・税込</caption>
+        <thead><tr><th>種類</th><th>保証</th><th>適用</th><th class="num">金額</th></tr></thead>
+        <tbody>
+          <tr><th>ハイブリッド冠</th><td>3年保証</td><td>臼歯部1本のみ／ストローマンでは使用不可</td><td class="num">55,000円</td></tr>
+          <tr><th>メタル冠（シルバー）</th><td>3年保証</td><td>臼歯部1本のみ／ストローマンでは使用不可</td><td class="num">55,000円</td></tr>
+          <tr><th>ジルコニア冠 ベーシック</th><td>5年保証</td><td>全部位</td><td class="num">110,000円</td></tr>
+          <tr><th>ジルコニア冠 スタンダード</th><td>5年保証</td><td>全部位</td><td class="num">132,000円</td></tr>
+          <tr><th>ジルコニア冠 プレミアム</th><td>10年保証</td><td>全部位／前歯部におすすめ</td><td class="num">165,000円</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tblwrap tbl-mt">
+      <table>
+        <caption>追加で必要になる場合がある処置／税込</caption>
+        <thead><tr><th>処置</th><th>必要になる場合</th><th class="num">金額</th></tr></thead>
+        <tbody>
+          <tr><th>サイナスリフト</th><td>上あごの奥歯で骨の高さが大きく足りない場合</td><td class="num">275,000円</td></tr>
+          <tr><th>ソケットリフト</th><td>上あごの奥歯で骨の不足が少ない場合</td><td class="num">165,000円</td></tr>
+          <tr><th>GBR（骨造成）S／M／L</th><td>骨を補う範囲の広さに応じて</td><td class="num">55,000円〜165,000円</td></tr>
+          <tr><th>サージカルガイド</th><td>計画どおりの位置に埋入するための装置</td><td class="num">110,000円</td></tr>
+          <tr><th>静脈内鎮静麻酔</th><td>うとうとした状態で処置を受けたい場合</td><td class="num">88,000円</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tblwrap tbl-mt">
+      <table>
+        <caption>オールオン4〜8／片あご・税込</caption>
+        <thead><tr><th>支える本数</th><th class="num">金額</th></tr></thead>
+        <tbody>
+          <tr><th>オールオン4（4本で支える）</th><td class="num">2,310,000円</td></tr>
+          <tr><th>オールオン5（5本で支える）</th><td class="num">2,585,000円</td></tr>
+          <tr><th>オールオン6（6本で支える）</th><td class="num">2,860,000円</td></tr>
+          <tr><th>オールオン8（8本で支える）</th><td class="num">3,410,000円</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tblnote">※ 料金を改定した場合は、料金ページとチャットの両方を差し替える必要があります。同じ数字を2か所で持つことになるため、改定時はあわせて確認します。</p>
+  </section>
+
+  <p class="foot">O.D.Cオオタニデンタルクリニック／インプラント相談チャット 試験版。金額・保証期間はすべて税込で、料金ページ（https://www.odc.ne.jp/cost/）の記載と同一です。表示される金額は概算であり、正式なお見積もりはCT検査・診査のうえでご案内するものです。</p>
+</div>
+
+<!-- 右下の起動ボタンとチャット本体。本番でもこの形でサイトに載せる -->
+<button type="button" class="launcher" id="launcher" aria-controls="chatwrap" aria-expanded="false">
+  <span class="launcher__ic" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.6 11.6a8.1 8.1 0 0 1-8.7 8.1 8.9 8.9 0 0 1-2.8-.5L3.4 21l1.7-4.7a8 8 0 0 1-1.7-4.7 8.1 8.1 0 0 1 8.6-8.1 8.1 8.1 0 0 1 8.6 8.1z"/>
+    </svg>
+  </span>
+  ご相談チャット
+</button>
+
+<div class="chatwrap" id="chatwrap" hidden>
+  <div class="chat" id="chat" role="dialog" aria-label="インプラント相談チャット">
+    <div class="chat__bar">
+      <span class="chat__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.5 3C6 3 4 5.2 4 8.2c0 2 .5 3.4 1 5.4.4 1.6.6 3.3.8 4.9.1 1 .8 1.8 1.7 1.8.9 0 1.5-.7 1.7-1.6.3-1.4.5-2.7.9-3.8.3-.8.9-1.3 1.9-1.3s1.6.5 1.9 1.3c.4 1.1.6 2.4.9 3.8.2.9.8 1.6 1.7 1.6.9 0 1.6-.8 1.7-1.8.2-1.6.4-3.3.8-4.9.5-2 1-3.4 1-5.4C20 5.2 18 3 15.5 3c-1.3 0-2.2.4-3 .8-.5.2-1 .2-1.5 0-.8-.4-1.7-.8-2.5-.8z"/>
+        </svg>
+      </span>
+      <span>
+        <span class="chat__name">インプラント相談チャット</span>
+        <span class="chat__sub">O.D.Cオオタニデンタルクリニック</span>
+      </span>
+      <button type="button" class="chat__reset" id="reset">最初から</button>
+      <button type="button" class="chat__close" id="close" aria-label="チャットを閉じる">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="chat__log" id="log" role="log" aria-live="polite" aria-label="チャットのやりとり"></div>
+    <div class="chat__opts" id="opts"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   相談チャットの進行。すべて定義済みの選択肢で進む固定シナリオ。
+   金額は /cost/ の料金表と同一（税込）。改定時はここも直す。
+   ========================================================= */
+(function () {
+  'use strict';
+
+  /* ---- 料金（税込・/cost/ と同一） ---- */
+  var AB = 55000;                 /* アバットメント（1本あたり） */
+  var PREM = 22000;               /* ストローマン プレミアムインプラント加算 */
+  var FX = {
+    st_d: { price: 275000, label: 'ストローマン（スイス製）／院長が担当', warranty: '永久保証' },
+    st_o: { price: 220000, label: 'ストローマン（スイス製）／院長以外が担当', warranty: '永久保証' },
+    other: { price: 165000, label: 'その他（アメリカ製）／院長以外が担当', warranty: '10年保証' }
+  };
+  var CR = {
+    hyb: { price: 55000, label: 'ハイブリッド冠', warranty: '3年保証' },
+    zb: { price: 110000, label: 'ジルコニア冠 ベーシック', warranty: '5年保証' },
+    zs: { price: 132000, label: 'ジルコニア冠 スタンダード', warranty: '5年保証' },
+    zp: { price: 165000, label: 'ジルコニア冠 プレミアム', warranty: '10年保証' }
+  };
+  var ALLON = '2,310,000円（4本で支える場合）〜 3,410,000円（8本で支える場合）';
+
+  var TEL = '06-6214-6182';
+  var URL_BOOK = 'https://personal-account.pay-light.com/guests/entry/stores/ec8aabb8-67ea-48ca-85b5-ebc31bb6538d/bookings/select-menu/';
+  var URL_COST = 'https://www.odc.ne.jp/cost/';
+  var URL_CASE = 'https://www.odc.ne.jp/case/';
+  var URL_MOLAR = 'https://www.odc.ne.jp/molar-implant/';
+  var URL_FRONT = 'https://www.odc.ne.jp/front-tooth-implant/';
+  var URL_DENTURE = 'https://www.odc.ne.jp/ill-fitting-dentures/';
+  var URL_ALLON = 'https://www.odc.ne.jp/all-on-4-all-on-6/';
+  var URL_BONE = 'https://www.odc.ne.jp/insufficient-bone-for-implant/';
+  var URL_TROUBLE = 'https://www.odc.ne.jp/implant-trouble-recovery/';
+  var URL_PAIN = 'https://www.odc.ne.jp/low-pain-implant-surgery/';
+
+  /* 費用を表示する画面に必ず添える文（自由診療・リスク・概算） */
+  var RISK =
+    '<b>費用と治療についての注意事項</b><br>' +
+    'インプラント治療は自由診療（保険適用外）です。外科手術をともなうため、術後に痛みや腫れ、出血が生じることがあります。' +
+    'あごの骨の状態によっては、神経や血管を傷つけるおそれがあります。' +
+    'また、インプラントが骨と結合しない場合や、治療後に細菌感染によるインプラント周囲炎が起こる場合があります。' +
+    'お口や全身の状態によっては、治療をお受けいただけないことがあります。治療後も定期的なメンテナンスが必要です。' +
+    '上記の金額は概算で、正式なお見積もりはCT検査・診査のうえでご案内します。';
+
+  var log = document.getElementById('log');
+  var optsBox = document.getElementById('opts');
+  var resetBtn = document.getElementById('reset');
+  if (!log || !optsBox) { return; }
+
+  var state = {};
+  var busy = false;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function yen(n) {
+    var s = String(Math.round(n)), r = '';
+    while (s.length > 3) { r = ',' + s.slice(-3) + r; s = s.slice(0, -3); }
+    return s + r + '円';
+  }
+
+  var ICON_CLINIC =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#3C3837" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M8.5 3C6 3 4 5.2 4 8.2c0 2 .5 3.4 1 5.4.4 1.6.6 3.3.8 4.9.1 1 .8 1.8 1.7 1.8.9 0 1.5-.7 1.7-1.6.3-1.4.5-2.7.9-3.8.3-.8.9-1.3 1.9-1.3s1.6.5 1.9 1.3c.4 1.1.6 2.4.9 3.8.2.9.8 1.6 1.7 1.6.9 0 1.6-.8 1.7-1.8.2-1.6.4-3.3.8-4.9.5-2 1-3.4 1-5.4C20 5.2 18 3 15.5 3c-1.3 0-2.2.4-3 .8-.5.2-1 .2-1.5 0-.8-.4-1.7-.8-2.5-.8z"/></svg>';
+
+  function toBottom() { log.scrollTop = log.scrollHeight; }
+
+  function say(html) {
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span class="ava" aria-hidden="true">' + ICON_CLINIC + '</span><div class="bub">' + html + '</div>';
+    log.appendChild(row);
+    toBottom();
+  }
+
+  function youSay(text) {
+    var row = document.createElement('div');
+    row.className = 'row row--you';
+    row.innerHTML = '<div class="bub"></div>';
+    row.querySelector('.bub').textContent = text;
+    log.appendChild(row);
+    toBottom();
+  }
+
+  function typing() {
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.id = 'typing';
+    row.innerHTML = '<span class="ava" aria-hidden="true">' + ICON_CLINIC + '</span>' +
+      '<div class="bub typing" aria-label="入力中"><i></i><i></i><i></i></div>';
+    log.appendChild(row);
+    toBottom();
+    return row;
+  }
+
+  /* 医院側の発言を少し間を置いて出す（続けて複数出す場合は配列で渡す） */
+  function reply(msgs, then) {
+    busy = true;
+    optsBox.innerHTML = '';
+    var i = 0;
+    function next() {
+      if (i >= msgs.length) {
+        busy = false;
+        if (then) { then(); }
+        return;
+      }
+      var t = typing();
+      var wait = reduce ? 120 : Math.min(900, 320 + msgs[i].replace(/<[^>]*>/g, '').length * 7);
+      window.setTimeout(function () {
+        t.parentNode.removeChild(t);
+        say(msgs[i]);
+        i++;
+        next();
+      }, wait);
+    }
+    next();
+  }
+
+  /* ---- 選択肢の描画 ---- */
+  function render(list) {
+    optsBox.innerHTML = '';
+    for (var i = 0; i < list.length; i++) {
+      (function (o) {
+        var el;
+        if (o.href) {
+          el = document.createElement('a');
+          el.href = o.href;
+          el.target = '_blank';
+          el.rel = 'noopener';
+          el.className = 'opt ' + (o.cls || 'opt--link');
+          el.textContent = o.t;
+        } else {
+          el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'opt ' + (o.cls || '');
+          el.textContent = o.t;
+          el.onclick = function () {
+            if (busy) { return; }
+            youSay(o.said || o.t);
+            if (o.set) { for (var k in o.set) { if (o.set.hasOwnProperty(k)) { state[k] = o.set[k]; } } }
+            go(o.go);
+          };
+        }
+        optsBox.appendChild(el);
+      }(list[i]));
+    }
+  }
+
+  /* ---- 入口 ---- */
+  /* 最初の画面が縦に長くならないよう5つにとどめ、残りは「そのほかのご相談」にまとめる */
+  var ENTRY = [
+    { t: '費用の目安を知りたい', go: 'est_site' },
+    { t: '奥歯が抜けた・抜けそう', go: 'molar' },
+    { t: '前歯の見た目を治したい', go: 'front' },
+    { t: '入れ歯が合わない・歯がほとんどない', go: 'denture' },
+    { t: 'そのほかのご相談', go: 'other' }
+  ];
+
+  function backOpts(extra) {
+    var list = extra ? extra.slice(0) : [];
+    list.push({ t: '別のことを聞く', go: 'start', said: '別のことを聞きたい', cls: 'opt--back' });
+    return list;
+  }
+
+  /* ---- 悩み別の案内 ---- */
+  var TOPIC = {
+    molar: {
+      msg: ['奥歯は、噛む力が最もかかる場所です。抜けたままにしておくと、両隣の歯が傾いたり、噛み合わせが変わっていくことがあります。',
+        'インプラントは、両隣の歯を削らずに1本だけを補える方法です。奥歯の骨の状態によっては、骨を補う処置が必要になる場合があります。'],
+      opts: [{ t: '費用の目安を見る', go: 'est_count', set: { site: 'back' }, said: '奥歯の費用の目安を見たい' },
+        { t: '奥歯のインプラントのページを見る', href: URL_MOLAR }]
+    },
+    front: {
+      msg: ['前歯は、見た目の印象に大きくかかわる場所です。当院では、天然の歯に近い透明感のあるジルコニア冠プレミアムを前歯部におすすめしています。',
+        '歯ぐきの形や隣の歯との色合わせもふくめてご相談いただけます。'],
+      opts: [{ t: '費用の目安を見る', go: 'est_count', set: { site: 'front' }, said: '前歯の費用の目安を見たい' },
+        { t: '前歯のインプラントのページを見る', href: URL_FRONT }]
+    },
+    denture: {
+      msg: ['入れ歯が合わない、外れる、噛みにくいというお悩みには、インプラントで入れ歯を支える方法（インプラントオーバーデンチャー）や、オールオン4〜8という方法があります。',
+        '残っている歯の本数やあごの骨の状態によって、お選びいただける方法が変わります。'],
+      opts: [{ t: '歯がほとんど残っていない', go: 'allon', said: '歯がほとんど残っていない' },
+        { t: '歯は残っている・費用の目安を見る', go: 'est_site', said: '歯は残っている。費用の目安を見たい' },
+        { t: '入れ歯のお悩みのページを見る', href: URL_DENTURE }]
+    },
+    allon: {
+      msg: ['歯をほとんど失っている場合は、片あごのすべての歯を数本のインプラントで支える「オールオン4〜8」という方法をご案内しています。',
+        '費用は片あごで <b>' + ALLON + '</b>（税込）です。支える本数によって変わり、必要な本数はCT検査とお口の状態をもとに判断します。',
+        RISK_BOX()],
+      opts: [{ t: '無料相談を予約する', href: URL_BOOK, cls: 'opt--cta' },
+        { t: 'お電話で相談する（' + TEL + '）', href: 'tel:0662146182', cls: 'opt--tel' },
+        { t: 'オールオン4・6のページを見る', href: URL_ALLON }]
+    },
+    bone: {
+      msg: ['他の歯科医院で「骨が足りない」と言われた方でも、骨を補う処置を行うことでインプラント治療が可能になる場合があります。',
+        '骨を補う処置の費用は、サイナスリフト275,000円、ソケットリフト165,000円、GBR（骨造成）はS 55,000円・M 110,000円・L 165,000円です（いずれも税込）。どの処置が必要になるかは、CT検査の結果をもとに判断します。'],
+      opts: [{ t: 'インプラント自体の費用も見る', go: 'est_site', set: { bone: 'yes' }, said: 'インプラント自体の費用も知りたい' },
+        { t: '骨が足りない方へのページを見る', href: URL_BONE }]
+    },
+    trouble: {
+      msg: ['以前入れたインプラントの痛み・腫れ・ゆるみ・取れてしまったといったお悩みについても、ご相談いただけます。',
+        'まずはCT検査で現在の状態を確認し、そのまま使えるか、作り直しが必要かをご説明します。他院で入れられたインプラントについてもご相談いただけます。'],
+      opts: [{ t: '無料相談を予約する', href: URL_BOOK, cls: 'opt--cta' },
+        { t: 'インプラントの不具合のページを見る', href: URL_TROUBLE }]
+    },
+    pain: {
+      msg: ['手術に不安のある方には、点滴でお薬を使い、うとうとした状態で処置を受けていただく静脈内鎮静麻酔という方法があります（88,000円・税込）。',
+        'また、CT画像をもとに作製するサージカルガイド（110,000円・税込）を使い、計画どおりの位置に埋入する方法もあります。どちらもご希望やお口の状態に応じてご相談いただけます。',
+        '痛みの感じ方には個人差があります。不安な点は、無料相談のときに遠慮なくお聞きください。'],
+      opts: [{ t: '無料相談を予約する', href: URL_BOOK, cls: 'opt--cta' },
+        { t: '費用の目安を見る', go: 'est_site', said: '費用の目安を見たい' },
+        { t: '痛みの少ない手術のページを見る', href: URL_PAIN }]
+    }
+  };
+
+  function RISK_BOX() { return '<span class="risk">' + RISK + '</span>'; }
+
+  /* ---- 費用のよくある質問（/cost/ のFAQと同じ回答） ---- */
+  var FAQ = [
+    { q: '保険は使えますか？', a: ['当院のインプラント治療は自由診療（保険適用外）です。'] },
+    { q: '分割で支払うことはできますか？', a: ['アプラスのデンタルローンをご利用いただけます。最大120回まで分割でき、利率は3.9%です。毎月のお支払い額は、アプラスのシミュレーションページでご確認いただけます。'] },
+    { q: '支払い方法には何がありますか？', a: ['現金、クレジットカード（VISA／JCB／Mastercard／AMERICAN EXPRESS／DinersClub）、デンタルローンがご利用いただけます。'] },
+    { q: '医療費控除の対象になりますか？', a: ['インプラント治療は医療費控除の対象となる場合があります。1年間に支払った医療費が一定額を超えると、確定申告により所得税の一部が還付されることがあります。領収書は大切に保管してください。適用の可否や手続きについては、お住まいの地域を管轄する税務署にご確認ください。'] },
+    { q: '保証はありますか？', a: ['インプラント体はストローマン社製が永久保証、その他（アメリカ製）が10年保証です。上部構造は種類により3年・5年・10年の保証を設けています。いずれも通常の使用における破損・欠損に対して、同等製品での交換を保証するものです（ストローマン社の製品保証に準じます）。'] },
+    { q: 'あとから費用が追加されることはありますか？', a: ['治療を始める前にお見積もりをご提示します。治療の経過でお口の状態が変わり、処置の追加を検討する場合は、その都度ご説明し、ご同意をいただいてから進めます。'] },
+    { q: '院長が担当する場合と費用が違うのはなぜですか？', a: ['当院では、担当する歯科医師によってインプラント体の費用を分けています。使用するインプラント体は同じストローマン社製で、保証の内容も同じです。'] },
+    { q: '費用の相談だけでも受けられますか？', a: ['無料相談を行っています。治療を決める前の段階でも、費用の目安や進め方についてご相談いただけます。ご予約の際に「費用について相談したい」とお伝えください。'] }
+  ];
+
+  /* ---- 本数の選択肢 ---- */
+  var COUNTS = {
+    one: { n: 1, label: '1本' },
+    few: { n: 2, max: 3, label: '2〜3本' },
+    many: { n: 4, label: '4本以上' },
+    unknown: { n: 0, label: 'わからない' }
+  };
+
+  var SITE_LABEL = { back: '奥歯', front: '前歯', both: '奥歯と前歯の両方', unknown: 'まだわからない' };
+
+  /* ---- 概算の組み立て ---- */
+  function estimate() {
+    var siteKey = state.site || 'unknown';
+    var cnt = COUNTS[state.count || 'one'];
+    var want = state.want || 'balance';
+
+    /* 上部構造とインプラント体を決める。
+       費用重視を選んだ方は「その他（アメリカ製）／院長以外」に固定し、
+       ハイブリッド冠は臼歯部1本のみという適用条件をそのまま反映する。 */
+    var fxKey, crKey, notes = [];
+    if (want === 'cost') {
+      fxKey = 'other';
+      if (siteKey === 'back' && cnt.n === 1 && !cnt.max) {
+        crKey = 'hyb';
+      } else {
+        crKey = 'zb';
+        notes.push('ハイブリッド冠・メタル冠は臼歯部（奥歯）1本のみの適用です。こちらの内容では、ジルコニア冠ベーシックでのご案内となります。');
+      }
+    } else {
+      fxKey = state.fx || 'st_d';
+      crKey = (want === 'look') ? 'zp' : (want === 'strong' ? 'zs' : 'zb');
+    }
+
+    var fx = FX[fxKey], cr = CR[crKey];
+    var per = fx.price + AB + cr.price;
+
+    if ((siteKey === 'front' || siteKey === 'both') && crKey !== 'zp') {
+      notes.push('前歯部には、天然の歯に近い透明感のジルコニア冠プレミアム（165,000円・10年保証）をおすすめしています。');
+    }
+    if (fxKey !== 'other') {
+      notes.push('ストローマン プレミアムインプラントをご希望の場合は、1本あたり22,000円を加算します。');
+    }
+    /* 保証は「通常の使用における破損・欠損の交換」という条件つき。
+       明細に「永久保証」とだけ出ると誤解を招くため、同じ画面に条件を添える。 */
+    notes.push('保証は、通常の使用においてインプラント体・上部構造の破損や欠損があった場合に、同等製品との交換を行うものです（ストローマン社の製品保証に準じます）。');
+    if (state.bone === 'yes') {
+      notes.push('骨を補う処置が必要な場合は、サイナスリフト275,000円、ソケットリフト165,000円、GBRはS 55,000円・M 110,000円・L 165,000円が加わります。必要かどうかはCT検査の結果をもとに判断します。');
+    } else {
+      notes.push('お口やあごの状態によっては、骨を補う処置（55,000円〜275,000円）が必要になる場合があります。CT検査の結果をもとに判断します。');
+    }
+
+    /* 明細 */
+    var bill = '<span class="bill">' +
+      ln('インプラント体（' + fx.label + '／' + fx.warranty + '）', yen(fx.price)) +
+      ln('アバットメント（連結部）', yen(AB)) +
+      ln('上部構造（' + cr.label + '／' + cr.warranty + '）', yen(cr.price)) +
+      '<span class="sum"><b>1本あたりの合計</b><em>' + yen(per) + '</em></span>';
+
+    if (cnt.n === 0) {
+      bill += '</span>';
+    } else if (cnt.max) {
+      bill += '<span class="sum"><b>' + cnt.label + 'の場合</b><em>' + yen(per * cnt.n) + '〜' + yen(per * cnt.max) + '</em></span></span>';
+    } else if (cnt.n === 1) {
+      bill += '</span>';
+    } else {
+      bill += '<span class="sum"><b>' + cnt.n + '本の場合</b><em>' + yen(per * cnt.n) + '</em></span></span>';
+    }
+
+    var head = '<span class="ttl">概算のお見積もり</span>' +
+      '治療される場所：' + SITE_LABEL[siteKey] + '／本数：' + cnt.label + '（税込）';
+    if (cnt.n === 0) {
+      head += '<span class="small">本数がお決まりでないため、1本あたりの金額でご案内します。</span>';
+    }
+    if (cnt.n === 4) {
+      head += '<span class="small">4本以上の場合は、1本増えるごとに ' + yen(per) + ' が加わります。</span>';
+    }
+
+    var noteHtml = '';
+    for (var i = 0; i < notes.length; i++) { noteHtml += '※ ' + notes[i] + '<br>'; }
+
+    return [
+      head + bill,
+      '<span class="small" style="margin-top:0">' + noteHtml.replace(/<br>$/, '') + '</span>',
+      RISK_BOX()
+    ];
+  }
+
+  function ln(name, val) {
+    return '<span class="ln"><span>' + name + '</span><span>' + val + '</span></span>';
+  }
+
+  var AFTER_EST = [
+    { t: '無料相談を予約する', href: URL_BOOK, cls: 'opt--cta' },
+    { t: 'お電話で相談する（' + TEL + '）', href: 'tel:0662146182', cls: 'opt--tel' },
+    { t: '料金ページで内訳を詳しく見る', href: URL_COST },
+    { t: '症例を見る', href: URL_CASE },
+    { t: '費用のよくある質問を見る', go: 'faq', said: '費用のよくある質問を見たい' },
+    { t: '条件を変えてもう一度計算する', go: 'est_restart', said: '条件を変えてもう一度計算したい' }
+  ];
+
+  /* ---- 画面の遷移 ---- */
+  function go(id) {
+    /* 悩み別の案内 */
+    if (TOPIC[id]) {
+      reply(TOPIC[id].msg, function () { render(backOpts(TOPIC[id].opts)); });
+      return;
+    }
+
+    switch (id) {
+
+      /* 条件を変えて計算し直すときは、前の回答をすべて消してから最初の質問に戻る */
+      case 'est_restart':
+        state = {};
+        go('est_site');
+        return;
+
+      case 'start':
+        reply(['ご覧いただきありがとうございます。インプラント治療についてのご相談を承ります。',
+          '気になることはどれに近いですか？ 近いものを選んでいただくと、費用の目安までご案内できます。'],
+        function () { render(ENTRY); });
+        return;
+
+      case 'other':
+        reply(['どのようなご相談でしょうか。近いものをお選びください。'], function () {
+          render([
+            { t: '他院で「骨が足りない」と言われた', go: 'bone' },
+            { t: '以前入れたインプラントの不具合', go: 'trouble' },
+            { t: '手術が怖い・痛みが不安', go: 'pain' },
+            { t: '費用のよくある質問を見る', go: 'faq' },
+            { t: '最初に戻る', go: 'start', said: '最初に戻る', cls: 'opt--back' }
+          ]);
+        });
+        return;
+
+      case 'est_site':
+        reply(['費用の目安をご案内します。まず、治療をお考えの場所はどちらですか？'], function () {
+          render([
+            { t: '奥歯', go: 'est_count', set: { site: 'back' } },
+            { t: '前歯', go: 'est_count', set: { site: 'front' } },
+            { t: '奥歯と前歯の両方', go: 'est_count', set: { site: 'both' } },
+            { t: 'まだわからない', go: 'est_count', set: { site: 'unknown' } }
+          ]);
+        });
+        return;
+
+      case 'est_count':
+        reply(['ありがとうございます。何本くらい気になりますか？'], function () {
+          render([
+            { t: '1本', go: 'est_want', set: { count: 'one' } },
+            { t: '2〜3本', go: 'est_want', set: { count: 'few' } },
+            { t: '4本以上', go: 'est_want', set: { count: 'many' } },
+            { t: '歯がほとんど残っていない', go: 'allon', said: '歯がほとんど残っていない' },
+            { t: 'わからない', go: 'est_want', set: { count: 'unknown' } }
+          ]);
+        });
+        return;
+
+      case 'est_want':
+        reply(['お口の中で見える人工歯（上部構造）について、お考えに近いものはどれですか？'], function () {
+          render([
+            { t: '見た目の自然さを優先したい', go: 'est_fx', set: { want: 'look' }, said: '見た目の自然さを優先したい' },
+            { t: '自然な白さで、費用とのバランスをとりたい', go: 'est_fx', set: { want: 'balance' }, said: '自然な白さで、費用とのバランスをとりたい' },
+            { t: '強度を重視したい', go: 'est_fx', set: { want: 'strong' }, said: '強度を重視したい' },
+            { t: '費用をできるだけ抑えたい', go: 'est_bone', set: { want: 'cost' }, said: '費用をできるだけ抑えたい' }
+          ]);
+        });
+        return;
+
+      case 'est_fx':
+        reply(['あごの骨に埋め込むインプラント体（人工歯根）について、ご希望はありますか？'], function () {
+          render([
+            { t: '院長に担当してほしい（ストローマン・スイス製／永久保証）', go: 'est_bone', set: { fx: 'st_d' }, said: '院長に担当してほしい' },
+            { t: '特に指定はない（ストローマン・スイス製／永久保証）', go: 'est_bone', set: { fx: 'st_o' }, said: '担当医の指定はない' },
+            { t: '費用を抑えたい（その他・アメリカ製／10年保証）', go: 'est_bone', set: { fx: 'other' }, said: '費用を抑えたい' }
+          ]);
+        });
+        return;
+
+      case 'est_bone':
+        if (state.bone) { go('result'); return; }
+        reply(['最後にひとつ、他の歯科医院で「骨が足りない」と言われたことはありますか？'], function () {
+          render([
+            { t: '言われたことがある', go: 'result', set: { bone: 'yes' } },
+            { t: 'ない', go: 'result', set: { bone: 'no' } },
+            { t: 'わからない', go: 'result', set: { bone: 'unknown' } }
+          ]);
+        });
+        return;
+
+      case 'result':
+        reply(estimate(), function () { render(AFTER_EST); });
+        return;
+
+      case 'faq':
+        reply(['費用についてよくいただくご質問です。お知りになりたいものを選んでください。'], function () {
+          var list = [];
+          for (var i = 0; i < FAQ.length; i++) {
+            list.push({ t: FAQ[i].q, go: 'faq:' + i });
+          }
+          list.push({ t: '費用の目安を知りたい', go: 'est_site', said: '費用の目安を知りたい' });
+          render(backOpts(list));
+        });
+        return;
+    }
+
+    /* FAQ の回答 */
+    if (id.indexOf('faq:') === 0) {
+      var item = FAQ[parseInt(id.slice(4), 10)];
+      reply(item.a, function () {
+        render(backOpts([
+          { t: 'ほかの質問を見る', go: 'faq', said: 'ほかの質問を見たい' },
+          { t: '費用の目安を知りたい', go: 'est_site', said: '費用の目安を知りたい' },
+          { t: '無料相談を予約する', href: URL_BOOK, cls: 'opt--cta' }
+        ]));
+      });
+      return;
+    }
+
+    go('start');
+  }
+
+  /* ---- 起動。最初の質問は待たずに出す ---- */
+  function boot() {
+    state = {};
+    busy = false;
+    log.innerHTML = '';
+    say('ご覧いただきありがとうございます。インプラント治療についてのご相談を承ります。');
+    say('気になることはどれに近いですか？ 近いものを選んでいただくと、費用の目安までご案内できます。');
+    render(ENTRY);
+    log.scrollTop = 0;
+  }
+
+  resetBtn.onclick = function () { boot(); };
+
+  /* ---- 右下のボタンで開閉する ---- */
+  var launcher = document.getElementById('launcher');
+  var chatwrap = document.getElementById('chatwrap');
+  var closeBtn = document.getElementById('close');
+
+  function openChat() {
+    chatwrap.hidden = false;
+    launcher.hidden = true;
+    launcher.setAttribute('aria-expanded', 'true');
+    toBottom();
+    var first = optsBox.querySelector('.opt');
+    if (first && first.focus) { first.focus(); }
+  }
+  function closeChat() {
+    chatwrap.hidden = true;
+    launcher.hidden = false;
+    launcher.setAttribute('aria-expanded', 'false');
+    launcher.focus();
+  }
+  launcher.onclick = openChat;
+  closeBtn.onclick = closeChat;
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.keyCode === 27) && !chatwrap.hidden) { closeChat(); }
+  });
+
+  boot();
+}());
+</script>
+</body>
+</html>
